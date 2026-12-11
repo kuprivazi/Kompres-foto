@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.kompresfoto.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'id.kompresfoto.app'
+        // Android 10+ : simpan ke galeri & pilih memori tanpa izin penyimpanan sama sekali
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            // Keystore tetap di repo supaya APK baru bisa menimpa APK lama (tanpa uninstall)
+            storeFile file('../keystore/kompres.jks')
+            storeType 'pkcs12'
+            storePassword 'kompresfoto'
+            keyAlias 'kompres'
+            keyPassword 'kompresfoto'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    // Buang metadata dependensi yang tidak berguna di APK
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+// Sengaja tanpa dependencies: tidak ada AndroidX, Kotlin, maupun library gambar.
+// Semua memakai API bawaan Android, jadi APK sangat kecil.
